@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MTB Suspension Setup Helper — FOX &amp; RockShox</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            fox: {
+              orange: '#F26522',
+              orangeHover: '#FF7A3D',
+              kashima: '#D4A359',
+              bg: '#0B0D11',
+              surface: '#131720',
+              card: '#181D27',
+              border: '#262E3D',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B0D11;
+      color: #F1F5F9;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #262E3D;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #F26522;
+      border: 2px solid #FFF;
+      margin-top: -7px;
+      box-shadow: 0 2px 8px rgba(242, 101, 34, 0.45);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+    .kashima-gradient {
+      background: linear-gradient(135deg, #D4A359 0%, #9A7032 100%);
+    }
+    .dial-needle {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      .print-card { border: 1px solid #ccc !important; background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-fox-orange/30 selection:text-white">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-fox-border bg-fox-bg/90 backdrop-blur-md no-print">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-fox-orange font-extrabold text-white tracking-tighter shadow-lg shadow-fox-orange/25">
+          MTB
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-base font-bold tracking-tight text-white sm:text-lg">
+            Suspension &amp; Tyre Setup Helper
+          </h1>
+          <p class="hidden truncate text-xs text-slate-400 sm:block">
+            FOX &amp; RockShox forks, shocks &amp; tyre pressures for your weight
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnGuide" type="button" class="rounded-lg border border-fox-border bg-fox-surface px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500 hover:bg-fox-card transition">
+          How to Set Dials
+        </button>
+        <button id="btnDownloadHtml" type="button" class="rounded-lg border border-fox-border bg-fox-surface px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-fox-kashima hover:text-white transition hidden sm:inline-flex">
+          Download index.html
+        </button>
+        <button id="btnCopy" type="button" class="rounded-lg bg-fox-orange px-3 py-1.5 text-xs font-semibold text-white hover:bg-fox-orangeHover transition shadow-sm shadow-fox-orange/25">
+          Copy Setup
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:py-7">
+    <!-- Quick Bike Type Presets -->
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="mr-1 text-xs font-medium text-slate-400">Quick bike type:</span>
+        <button type="button" data-preset="xc" class="preset-btn rounded-full border border-fox-border bg-fox-surface px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-fox-orange hover:text-white transition">XC / Light Trail</button>
+        <button type="button" data-preset="trail" class="preset-btn rounded-full border border-fox-border bg-fox-surface px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-fox-orange hover:text-white transition">Trail Bike</button>
+        <button type="button" data-preset="enduro" class="preset-btn rounded-full border border-fox-border bg-fox-surface px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-fox-orange hover:text-white transition">Enduro (FOX)</button>
+        <button type="button" data-preset="rs_enduro" class="preset-btn rounded-full border border-fox-border bg-fox-surface px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-red-500 hover:text-white transition">Enduro (RockShox)</button>
+        <button type="button" data-preset="dh" class="preset-btn rounded-full border border-fox-border bg-fox-surface px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-fox-orange hover:text-white transition">Downhill / Park</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnSaveBike" type="button" class="rounded-lg border border-fox-border bg-fox-surface px-2.5 py-1.5 text-xs font-medium text-fox-kashima hover:border-fox-kashima/60 transition">
+          Save Setup
+        </button>
+        <button id="btnResetDials" type="button" class="rounded-lg border border-fox-border bg-fox-surface px-2.5 py-1.5 text-xs font-medium text-slate-400 hover:text-white transition">
+          Reset Dials
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 1 & Step 2: Simple Setup Inputs -->
+    <section class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-12 no-print">
+      <!-- Step 1: Weight & Feel -->
+      <div class="rounded-2xl border border-fox-border bg-fox-surface p-5 lg:col-span-5 flex flex-col justify-between">
+        <div>
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">1. Your Riding Weight</h2>
+              <p class="text-xs text-slate-400">Type your weight with helmet, shoes &amp; pack</p>
+            </div>
+            <div class="inline-flex rounded-lg border border-fox-border bg-fox-bg p-0.5">
+              <button id="unitKg" type="button" class="rounded-md px-2.5 py-1 text-xs font-semibold transition">kg</button>
+              <button id="unitLbs" type="button" class="rounded-md px-2.5 py-1 text-xs font-semibold transition">lbs</button>
+            </div>
+          </div>
+
+          <div class="mb-3 flex items-center gap-3">
+            <div class="flex items-center rounded-xl border-2 border-fox-border bg-fox-bg px-3.5 py-2 focus-within:border-fox-orange transition">
+              <input id="weightInput" type="number" inputmode="decimal" step="any" value="78" aria-label="Rider weight" class="w-20 bg-transparent text-center font-mono text-2xl font-extrabold text-white focus:outline-none tabular-nums" />
+              <span id="weightUnitLabel" class="ml-1.5 text-sm font-semibold text-slate-400">kg</span>
+            </div>
+            <div class="flex-1">
+              <input id="weightSlider" type="range" min="54" max="113" step="1" value="78" aria-label="Rider weight slider" class="w-full" />
+              <div class="mt-1 flex justify-between text-[11px] text-slate-500 font-mono">
+                <span id="sliderMin">54 kg</span>
+                <span id="sliderMax">113 kg</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4 flex items-center justify-between text-xs text-slate-400">
+            <span>Equals <strong id="weightAlt" class="font-mono text-slate-200">172 lbs</strong></span>
+            <label class="inline-flex cursor-pointer items-center gap-2 select-none">
+              <input id="ebikeToggle" type="checkbox" class="h-4 w-4 rounded border-fox-border bg-fox-bg text-fox-orange focus:ring-fox-orange accent-[#F26522]" />
+              <span class="font-medium text-slate-200">E-Bike</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <span class="mb-1.5 block text-xs font-medium text-slate-400">How do you want it to feel?</span>
+          <div class="grid grid-cols-3 gap-1.5 rounded-xl border border-fox-border bg-fox-bg p-1">
+            <button type="button" data-feel="plush" class="feel-btn rounded-lg py-2 text-xs font-semibold transition">Softer / Grip</button>
+            <button type="button" data-feel="balanced" class="feel-btn rounded-lg py-2 text-xs font-semibold transition">Balanced</button>
+            <button type="button" data-feel="firm" class="feel-btn rounded-lg py-2 text-xs font-semibold transition">Firmer / Fast</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Fork & Shock -->
+      <div class="rounded-2xl border border-fox-border bg-fox-surface p-5 lg:col-span-7">
+        <div class="mb-3.5 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">2. Pick Your Fork &amp; Shock</h2>
+            <p class="text-xs text-slate-400">Supports FOX &amp; RockShox models</p>
+          </div>
+          <button id="btnToggleAdvanced" type="button" class="rounded-lg border border-fox-border bg-fox-bg px-2.5 py-1 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white transition">
+            Travel &amp; Stroke ▾
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <!-- Fork -->
+          <div class="rounded-xl border border-fox-border/80 bg-fox-bg/60 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-fox-orange">Front Fork</span>
+              <span id="forkMaxPsiBadge" class="font-mono text-[11px] text-slate-400">Max 140 PSI</span>
+            </div>
+            <div>
+              <label for="forkModel" class="mb-1 block text-xs text-slate-400">Model</label>
+              <select id="forkModel" class="w-full rounded-lg border border-fox-border bg-fox-surface px-3 py-2 text-sm font-medium text-white focus:border-fox-orange focus:outline-none"></select>
+            </div>
+            <div>
+              <label for="forkDamper" class="mb-1 block text-xs text-slate-400">Damper (top dial)</label>
+              <select id="forkDamper" class="w-full rounded-lg border border-fox-border bg-fox-surface px-3 py-2 text-sm font-medium text-white focus:border-fox-orange focus:outline-none"></select>
+            </div>
+          </div>
+
+          <!-- Shock -->
+          <div class="rounded-xl border border-fox-border/80 bg-fox-bg/60 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-fox-kashima">Rear Shock</span>
+              <span id="leverageBadge" class="font-mono text-[11px] text-slate-400">160mm / 65mm</span>
+            </div>
+            <div>
+              <label for="shockModel" class="mb-1 block text-xs text-slate-400">Model</label>
+              <select id="shockModel" class="w-full rounded-lg border border-fox-border bg-fox-surface px-3 py-2 text-sm font-medium text-white focus:border-fox-orange focus:outline-none"></select>
+            </div>
+            <div>
+              <label for="shockTier" class="mb-1 block text-xs text-slate-400">Series / Spec</label>
+              <select id="shockTier" class="w-full rounded-lg border border-fox-border bg-fox-surface px-3 py-2 text-sm font-medium text-white focus:border-fox-orange focus:outline-none">
+                <option value="factory">Factory / Ultimate (All dials)</option>
+                <option value="perf_elite">Perf. Elite / Select+ (LSC &amp; Reb)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Advanced Travel / Stroke / Coil Override Drawer -->
+        <div id="advancedPanel" class="mt-3.5 hidden rounded-xl border border-fox-border/80 bg-fox-bg/60 p-3.5">
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div>
+              <label for="forkTravel" class="mb-1 block text-xs text-slate-400">Fork Travel</label>
+              <select id="forkTravel" class="w-full rounded-lg border border-fox-border bg-fox-surface px-2.5 py-1.5 text-xs font-medium text-white focus:border-fox-orange focus:outline-none"></select>
+            </div>
+            <div>
+              <label for="rearTravel" class="mb-1 block text-xs text-slate-400">Rear Wheel Travel (mm)</label>
+              <input id="rearTravel" type="number" min="90" max="220" step="5" value="160" class="w-full rounded-lg border border-fox-border bg-fox-surface px-2.5 py-1.5 font-mono text-xs font-semibold text-white focus:border-fox-orange focus:outline-none" />
+            </div>
+            <div>
+              <label for="shockStroke" class="mb-1 block text-xs text-slate-400">Shock Stroke (mm)</label>
+              <select id="shockStroke" class="w-full rounded-lg border border-fox-border bg-fox-surface px-2.5 py-1.5 font-mono text-xs font-semibold text-white focus:border-fox-orange focus:outline-none">
+                <option value="38">38 mm (1.50")</option>
+                <option value="44">44 mm (1.75")</option>
+                <option value="50">50 mm (2.00")</option>
+                <option value="55">55 mm (2.16")</option>
+                <option value="57.5">57.5 mm (2.25")</option>
+                <option value="60">60 mm (2.36")</option>
+                <option value="62.5">62.5 mm (2.46")</option>
+                <option value="65" selected>65 mm (2.56")</option>
+                <option value="70">70 mm (2.75")</option>
+                <option value="75">75 mm (2.95")</option>
+                <option value="89">89 mm (3.50")</option>
+              </select>
+            </div>
+          </div>
+          <div id="coilOverrideWrap" class="mt-3 hidden">
+            <label for="coilOverride" class="mb-1 block text-xs text-slate-400">Coil Spring Rate (Auto-calculated or pick yours)</label>
+            <select id="coilOverride" class="w-full rounded-lg border border-fox-border bg-fox-surface px-2.5 py-1.5 font-mono text-xs font-semibold text-fox-kashima focus:border-fox-orange focus:outline-none"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Clear Setup Cards -->
+    <section class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <!-- FORK OUTPUT CARD -->
+      <article class="print-card rounded-2xl border border-fox-border bg-fox-surface overflow-hidden shadow-xl">
+        <div class="border-b border-fox-border bg-gradient-to-r from-fox-card to-fox-surface px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="forkBrandDot" class="h-2.5 w-2.5 rounded-full bg-fox-orange"></span>
+              <h3 id="forkTitle" class="text-lg font-bold text-white">FOX 38 FLOAT — GRIP X2</h3>
+            </div>
+            <p id="forkSubtitle" class="text-xs text-slate-400 mt-0.5">170 mm travel</p>
+          </div>
+          <span id="forkSpacerPill" class="rounded-lg border border-fox-border bg-fox-bg px-2.5 py-1 font-mono text-xs text-slate-300">
+            Spacers: 2 stock / 5 max
+          </span>
+        </div>
+
+        <div class="p-5 space-y-5">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-xl border border-fox-border bg-fox-bg p-4">
+              <div class="text-xs font-medium text-slate-400">Pump Fork To</div>
+              <div class="mt-1 flex items-baseline gap-2">
+                <span id="forkPsi" class="font-mono text-3xl font-extrabold text-fox-orange tabular-nums">92</span>
+                <span class="text-sm font-semibold text-slate-300">PSI</span>
+                <span id="forkBar" class="ml-auto font-mono text-sm font-medium text-slate-400">6.3 bar</span>
+              </div>
+              <p id="forkPsiHint" class="mt-1.5 text-[11px] text-slate-400">Starting pressure — adjust ±5–10 PSI for sag</p>
+            </div>
+
+            <div class="rounded-xl border border-fox-border bg-fox-bg p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-400">Target Sag</span>
+                <span id="forkSagPct" class="font-mono text-xs font-semibold text-fox-kashima">17.5%</span>
+              </div>
+              <div class="mt-1 flex items-baseline gap-2">
+                <span id="forkSagMm" class="font-mono text-3xl font-extrabold text-white tabular-nums">30</span>
+                <span class="text-sm font-semibold text-slate-300">mm</span>
+                <span id="forkSagRange" class="ml-auto font-mono text-xs text-slate-400">25–34 mm</span>
+              </div>
+              <div class="mt-2.5">
+                <div class="relative h-2 w-full rounded-full bg-fox-card overflow-hidden">
+                  <div id="forkSagBar" class="h-full rounded-full kashima-gradient transition-all duration-300" style="width: 17.5%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="mb-2.5 flex flex-wrap items-center justify-between gap-1">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Your Fork Dials</h4>
+              <span id="forkDialDirHint" class="text-[11px] text-slate-400">Turn full clockwise (stops) → count clicks back</span>
+            </div>
+            <div id="forkDials" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+          </div>
+
+          <div id="forkNotes" class="rounded-xl border border-fox-border/70 bg-fox-bg/50 px-3.5 py-2.5 text-xs text-slate-300 leading-relaxed"></div>
+        </div>
+      </article>
+
+      <!-- REAR SHOCK OUTPUT CARD -->
+      <article class="print-card rounded-2xl border border-fox-border bg-fox-surface overflow-hidden shadow-xl">
+        <div class="border-b border-fox-border bg-gradient-to-r from-fox-card to-fox-surface px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="shockBrandDot" class="h-2.5 w-2.5 rounded-full bg-fox-kashima"></span>
+              <h3 id="shockTitle" class="text-lg font-bold text-white">FOX FLOAT X2 — Factory</h3>
+            </div>
+            <p id="shockSubtitle" class="text-xs text-slate-400 mt-0.5">160 mm wheel / 65 mm stroke</p>
+          </div>
+          <span id="shockMaxPill" class="rounded-lg border border-fox-border bg-fox-bg px-2.5 py-1 font-mono text-xs text-slate-300">
+            Max 300 PSI
+          </span>
+        </div>
+
+        <div class="p-5 space-y-5">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-xl border border-fox-border bg-fox-bg p-4">
+              <div id="shockSpringLabel" class="text-xs font-medium text-slate-400">Pump Shock To</div>
+              <div class="mt-1 flex items-baseline gap-2">
+                <span id="shockSpringVal" class="font-mono text-3xl font-extrabold text-fox-kashima tabular-nums">172</span>
+                <span id="shockSpringUnit" class="text-sm font-semibold text-slate-300">PSI</span>
+                <span id="shockSpringSub" class="ml-auto font-mono text-sm font-medium text-slate-400">11.9 bar</span>
+              </div>
+              <p id="shockSpringHint" class="mt-1.5 text-[11px] text-slate-400">Rule of thumb: ~1 PSI per 1 lb rider weight</p>
+            </div>
+
+            <div class="rounded-xl border border-fox-border bg-fox-bg p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-400">Target Sag</span>
+                <span id="shockSagPct" class="font-mono text-xs font-semibold text-fox-orange">30%</span>
+              </div>
+              <div class="mt-1 flex items-baseline gap-2">
+                <span id="shockSagMm" class="font-mono text-3xl font-extrabold text-white tabular-nums">20</span>
+                <span class="text-sm font-semibold text-slate-300">mm</span>
+                <span id="shockSagRange" class="ml-auto font-mono text-xs text-slate-400">16–20 mm</span>
+              </div>
+              <div class="mt-2.5">
+                <div class="relative h-2 w-full rounded-full bg-fox-card overflow-hidden">
+                  <div id="shockSagBar" class="h-full rounded-full bg-fox-orange transition-all duration-300" style="width: 30%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="mb-2.5 flex flex-wrap items-center justify-between gap-1">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Your Shock Dials</h4>
+              <span id="shockDialDirHint" class="text-[11px] text-slate-400">Turn full clockwise (stops) → count clicks back</span>
+            </div>
+            <div id="shockDials" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+          </div>
+
+          <div id="shockNotes" class="rounded-xl border border-fox-border/70 bg-fox-bg/50 px-3.5 py-2.5 text-xs text-slate-300 leading-relaxed"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Tyre Pressure Card -->
+    <section class="mt-6">
+      <article class="print-card rounded-2xl border border-fox-border bg-fox-surface overflow-hidden shadow-xl">
+        <div class="border-b border-fox-border bg-gradient-to-r from-fox-card to-fox-surface px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+            <h3 class="text-base font-bold text-white">Tyre Pressure</h3>
+            <span class="text-xs text-slate-400 hidden sm:inline">· Based on weight, width, casing &amp; setup</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <select id="tyreWidth" aria-label="Tyre width" class="rounded-lg border border-fox-border bg-fox-bg px-2.5 py-1 text-xs font-medium text-white focus:border-fox-orange focus:outline-none">
+              <option value="2.2">2.2" (XC)</option>
+              <option value="2.3">2.3" (Trail)</option>
+              <option value="2.4" selected>2.4" (Trail / Enduro)</option>
+              <option value="2.5">2.5" (Enduro / DH)</option>
+              <option value="2.6">2.6" (Plus / E-MTB)</option>
+              <option value="45mm">40–45mm (Gravel)</option>
+            </select>
+            <select id="tyreCasing" aria-label="Tyre casing" class="rounded-lg border border-fox-border bg-fox-bg px-2.5 py-1 text-xs font-medium text-white focus:border-fox-orange focus:outline-none">
+              <option value="trail" selected>Trail Casing (EXO)</option>
+              <option value="dh">Enduro / DH Casing</option>
+            </select>
+            <select id="tyreSetup" aria-label="Tyre setup" class="rounded-lg border border-fox-border bg-fox-bg px-2.5 py-1 text-xs font-medium text-white focus:border-fox-orange focus:outline-none">
+              <option value="tubeless" selected>Tubeless</option>
+              <option value="insert">Tubeless + Insert</option>
+              <option value="tubes">Inner Tubes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-5 grid grid-cols-1 gap-3 sm:grid-cols-3 items-center">
+          <div class="rounded-xl border border-fox-border bg-fox-bg p-4">
+            <div class="text-xs font-medium text-slate-400">Front Tyre</div>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span id="tyreFrontPsi" class="font-mono text-3xl font-extrabold text-emerald-400 tabular-nums">21</span>
+              <span class="text-sm font-semibold text-slate-300">PSI</span>
+              <span id="tyreFrontBar" class="ml-auto font-mono text-sm font-medium text-slate-400">1.4 bar</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-fox-border bg-fox-bg p-4">
+            <div class="text-xs font-medium text-slate-400">Rear Tyre</div>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span id="tyreRearPsi" class="font-mono text-3xl font-extrabold text-emerald-400 tabular-nums">24</span>
+              <span class="text-sm font-semibold text-slate-300">PSI</span>
+              <span id="tyreRearBar" class="ml-auto font-mono text-sm font-medium text-slate-400">1.7 bar</span>
+            </div>
+          </div>
+
+          <div id="tyreNotes" class="rounded-xl border border-fox-border/70 bg-fox-bg/50 px-3.5 py-3 text-xs text-slate-300 leading-relaxed">
+            <strong>Quick Tip:</strong> Rear runs +3 PSI higher for rim protection. Drop 1–2 PSI in wet/loose dirt, or add 1–2 PSI for rocky/fast hardpack.
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Saved Profiles Strip -->
+    <section id="savedSection" class="mt-6 hidden no-print">
+      <div class="rounded-2xl border border-fox-border bg-fox-surface p-4">
+        <div class="mb-2.5 flex items-center justify-between">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Saved Bike Setups</h3>
+          <button id="btnClearSaved" type="button" class="text-xs text-slate-400 hover:text-red-400 transition">Clear All</button>
+        </div>
+        <div id="savedList" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Sources Footer -->
+    <footer class="mt-8 border-t border-fox-border pt-5 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        Sources:
+        <a href="https://tech.ridefox.com/bike/owners-manuals/2979/fork--2025-36mm-or-38mm" target="_blank" rel="noopener noreferrer" class="text-fox-orange hover:underline">FOX Tech Center</a> ·
+        <a href="https://www.sram.com/en/rockshox/learn/suspension-welcome-guide" target="_blank" rel="noopener noreferrer" class="text-red-400 hover:underline">RockShox / SRAM</a> ·
+        <a href="https://clicks-mtb.de/en/fork-pressure.html" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:underline">RockShox Pressure Charts</a> ·
+        <a href="https://enduro-mtb.com/en/what-mtb-tire-pressure/" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">ENDURO-MTB Tyres</a>
+      </div>
+      <div class="text-slate-500">Auto-saves your last entered setup in this browser.</div>
+    </footer>
+  </main>
+
+  <!-- Setup Guide Modal -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-fox-border bg-fox-surface p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between border-b border-fox-border pb-3">
+        <h3 class="text-lg font-bold text-white">How to Set Your Dials (FOX &amp; RockShox)</h3>
+        <button id="btnCloseGuide" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-fox-card hover:text-white">✕</button>
+      </div>
+      <div class="space-y-3.5 text-sm text-slate-300 leading-relaxed">
+        <div class="rounded-xl border border-fox-border bg-fox-bg p-3.5">
+          <h4 class="font-semibold text-fox-orange mb-1">1. How to Count Clicks</h4>
+          <p class="text-xs text-slate-300">Gently turn each dial <strong>all the way clockwise</strong> until it stops (that's zero / slowest). Then turn it back counter-clockwise while counting the clicks shown on your screen. On RockShox Charger 3/3.1, compression dials start in the <strong>middle</strong> position.</p>
+        </div>
+        <div class="rounded-xl border border-fox-border bg-fox-bg p-3.5">
+          <h4 class="font-semibold text-fox-kashima mb-1">2. Pump &amp; Equalize Air Chambers</h4>
+          <p class="text-xs text-slate-300">On FOX EVOL or RockShox DebonAir+, pump halfway, slowly compress the fork/shock 5–10 times (~25% travel), then pump to your target PSI and cycle again. This balances the positive and negative chambers.</p>
+        </div>
+        <div class="rounded-xl border border-fox-border bg-fox-bg p-3.5">
+          <h4 class="font-semibold text-white mb-1">3. Measuring Sag</h4>
+          <p class="text-xs text-slate-300">Put climb levers in <strong>OPEN</strong>. Slide the O-ring against the seal, stand in your riding position wearing full kit (using a wall for balance), then step off without bouncing and measure the gap in mm.</p>
+        </div>
+        <div class="rounded-xl border border-fox-border bg-fox-bg p-3.5">
+          <h4 class="font-semibold text-red-400 mb-1">4. Coil Shock Preload Warning</h4>
+          <p class="text-xs text-slate-300">Tighten the spring collar just until it touches the spring, then add <strong>1–1.5 turns (8 clicks)</strong>. Never exceed <strong>2 full turns</strong> of preload, or the spring can coil-bind on big hits.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 rounded-xl border border-fox-orange/40 bg-fox-card px-4 py-2.5 text-xs font-semibold text-white shadow-xl transition-all duration-200"></div>
+
+  <script>
+    const WEIGHT_MIDPOINTS_LBS = [125, 135, 145, 155, 165, 175, 185, 195, 205, 215, 225, 235, 245];
+
+    const FORK_MODELS = {
+      // --- FOX ---
+      '32_tc': {
+        brand: 'FOX', name: 'FOX 32 Taper-Cast (Gravel)', maxPsi: 150, ebikeSupport: false,
+        travels: [40, 50], spacers: { 40: [3, 4], 50: [2, 4] }, dampers: ['grip', 'grip_sl'],
+        psi: [100, 104, 108, 113, 117, 121, 125, 129, 133, 138, 142, 146, 150],
+        rebound: { grip: [22,21,20,19,18,17,16,15,13,11,10,9,8], grip_sl: [17,16,15,14,13,12,11,10,9,8,7,6,5] }
+      },
+      '32_sc': {
+        brand: 'FOX', name: 'FOX 32 Step-Cast', maxPsi: 140, ebikeSupport: false,
+        travels: [100], spacers: { 100: [1, 4] }, dampers: ['grip_sl', 'grip'],
+        psi: [65, 70, 74, 80, 85, 90, 96, 101, 106, 111, 116, 121, 126],
+        rebound: { grip: [13,12,11,10,9,8,7,6,5,4,3,2,1], grip_sl: [13,12,11,10,9,8,7,6,5,4,3,2,1] }
+      },
+      '32_rhythm': {
+        brand: 'FOX', name: 'FOX 32 Rhythm', maxPsi: 140, ebikeSupport: false,
+        travels: [80, 100, 110, 120], spacers: { 80: [0, 6], 100: [0, 5], 110: [0, 4], 120: [0, 4] }, dampers: ['grip'],
+        psi: [65, 70, 74, 80, 85, 90, 96, 101, 106, 111, 116, 121, 126],
+        rebound: { grip: [13,12,11,10,9,8,7,6,5,4,3,2,1] }
+      },
+      '34_sc': {
+        brand: 'FOX', name: 'FOX 34 Step-Cast', maxPsi: 120, ebikeSupport: false,
+        travels: [100, 110, 120], spacers: { 100: [3, 5], 110: [2, 4], 120: [1, 3] }, dampers: ['grip_sl', 'grip'],
+        psi: [65, 70, 74, 80, 85, 90, 96, 101, 106, 111, 116, 121, 126],
+        rebound: { grip: [13,12,11,10,9,8,7,6,5,4,3,2,1], grip_sl: [13,12,11,10,9,8,7,6,5,4,3,2,1] }
+      },
+      '34_float': {
+        brand: 'FOX', name: 'FOX 34 FLOAT', maxPsi: 120, ebikeSupport: false,
+        travels: [120, 130, 140], spacers: { 120: [3, 6], 130: [2, 5], 140: [1, 5] }, dampers: ['grip_x', 'grip'],
+        psi: [64, 69, 74, 78, 83, 88, 92, 97, 102, 106, 111, 116, 120],
+        rebound: { grip: [13,12,11,10,9,8,7,6,5,4,3,2,1], grip_x: [13,12,11,10,9,8,7,6,5,4,3,2,1] }
+      },
+      '34_rhythm': {
+        brand: 'FOX', name: 'FOX 34 Rhythm', maxPsi: 120, ebikeSupport: false,
+        travels: [120, 130, 140, 150], spacers: { 120: [2, 5], 130: [1, 5], 140: [0, 4], 150: [0, 4] }, dampers: ['grip'],
+        psi: [58, 63, 68, 72, 77, 82, 86, 91, 96, 100, 105, 110, 114],
+        rebound: { grip: [13,12,11,10,9,8,7,6,5,4,3,2,1] }
+      },
+      '36_float': {
+        brand: 'FOX', name: 'FOX 36 FLOAT', maxPsi: 120, ebikeSupport: true,
+        travels: [130, 140, 150, 160, 170],
+        spacers: { 130: [5, 9], 140: [4, 8], 150: [2, 7], 160: [1, 6], 170: [0, 5] },
+        spacersEbike: { 130: [5, 9], 140: [4, 8], 150: [4, 7], 160: [3, 6], 170: [3, 6] },
+        dampers: ['grip_x2', 'grip_x', 'grip2', 'grip'],
+        psi: [66, 70, 74, 78, 82, 86, 89, 94, 99, 105, 109, 113, 117],
+        psiEbike: [71, 76, 81, 85, 90, 95, 99, 104, 109, 113, 115, 117, 120],
+        rebound: { grip: [13,12,11,10,9,8,7,6,5,4,3,2,1], grip_x: [16,14,12,10,9,8,7,6,5,4,3,2,1], lsr: [9,8,7,7,7,7,6,5,4,3,3,2,1], hsr: [8,7,7,6,6,5,4,4,3,2,1,0,0] }
+      },
+      '36_rhythm': {
+        brand: 'FOX', name: 'FOX 36 Rhythm', maxPsi: 120, ebikeSupport: false,
+        travels: [130, 140, 150, 160, 170], spacers: { 130: [5, 8], 140: [4, 8], 150: [3, 7], 160: [2, 7], 170: [1, 6] }, dampers: ['grip'],
+        psi: [55, 59, 63, 67, 72, 76, 80, 85, 89, 93, 97, 102, 106],
+        rebound: { grip: [13,12,11,10,9,8,7,6,5,4,3,2,1] }
+      },
+      '38_float': {
+        brand: 'FOX', name: 'FOX 38 FLOAT', maxPsi: 140, ebikeSupport: true,
+        travels: [150, 160, 170, 180],
+        spacers: { 150: [4, 6], 160: [3, 6], 170: [2, 5], 180: [1, 4] },
+        spacersEbike: { 150: [5, 6], 160: [4, 6], 170: [3, 5], 180: [2, 4] },
+        dampers: ['grip_x2', 'grip_x', 'grip2', 'grip'],
+        psi: [72, 76, 80, 84, 89, 93, 97, 102, 106, 110, 114, 119, 123],
+        psiEbike: [81, 85, 89, 93, 98, 102, 106, 111, 115, 119, 123, 128, 132],
+        rebound: { grip: [13,12,11,10,9,8,7,6,5,4,3,2,1], grip_x: [16,14,12,10,9,8,7,6,5,4,3,2,1], lsr: [9,8,7,7,7,7,6,5,4,3,3,2,1], hsr: [8,7,7,6,6,5,4,4,3,2,1,0,0] }
+      },
+      '38_rhythm': {
+        brand: 'FOX', name: 'FOX 38 Rhythm', maxPsi: 120, ebikeSupport: true,
+        travels: [150, 160, 170, 180],
+        spacers: { 150: [3, 7], 160: [2, 6], 170: [1, 5], 180: [0, 4] },
+        spacersEbike: { 150: [4, 7], 160: [3, 6], 170: [2, 5], 180: [1, 4] },
+        dampers: ['grip'],
+        psi: [59, 63, 67, 72, 76, 80, 84, 88, 92, 97, 101, 105, 109],
+        psiEbike: [54, 58, 62, 67, 71, 75, 79, 83, 87, 92, 96, 100, 104],
+        rebound: { grip: [13,12,11,10,9,8,7,6,5,4,3,2,1] }
+      },
+      '40_float': {
+        brand: 'FOX', name: 'FOX 40 FLOAT (DH)', maxPsi: 120, ebikeSupport: false,
+        travels: [190, 203], spacers: { 190: [3, 7], 203: [2, 5] }, dampers: ['grip_x2', 'grip2', 'grip'],
+        psi: [54, 58, 62, 66, 70, 74, 78, 82, 85, 89, 92, 96, 99],
+        rebound: { grip: [13,12,11,10,9,8,7,6,5,4,3,2,1], lsr: [10,9,8,8,7,7,6,5,5,4,3,3,2], hsr: [10,9,8,8,7,7,6,5,5,4,3,3,2] }
+      },
+
+      // --- ROCKSHOX ---
+      'rs_sid_sl': {
+        brand: 'RockShox', name: 'RockShox SID SL', maxPsi: 195, ebikeSupport: true, ebikeAddPsi: 10,
+        travels: [100, 110], spacers: { 100: [0, 3], 110: [0, 3] }, dampers: ['charger_rd2', 'charger_rl'],
+        // 120-140: 90, 140-160: 102, 160-180: 114, 180-200: 126, 200+: 136
+        psi: [87, 90, 96, 102, 108, 114, 120, 126, 132, 136, 140, 145, 150],
+        rebound: { generic: [13,12,11,10,9,8,7,6,5,4,3,2,1] }
+      },
+      'rs_sid': {
+        brand: 'RockShox', name: 'RockShox SID', maxPsi: 150, ebikeSupport: true, ebikeAddPsi: 10,
+        travels: [100, 110, 120], spacers: { 100: [1, 3], 110: [1, 3], 120: [0, 3] }, dampers: ['charger_rd2', 'charger_rl'],
+        psi: [55, 58, 64, 70, 76, 82, 88, 93, 98, 102, 107, 112, 117],
+        rebound: { generic: [13,12,11,10,9,8,7,6,5,4,3,2,1] }
+      },
+      'rs_pike': {
+        brand: 'RockShox', name: 'RockShox Pike (DebonAir+)', maxPsi: 163, ebikeSupport: true, ebikeAddPsi: 10,
+        travels: [120, 130, 140], spacers: { 120: [1, 6], 130: [0, 6], 140: [0, 5] }, dampers: ['charger3_rc2', 'charger_rc', 'rush_rc'],
+        psiByTravel: {
+          120: [62, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120],
+          130: [52, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110],
+          140: [52, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110]
+        },
+        rebound: { generic: [14,13,12,11,10,9,8,7,6,5,4,3,2] }
+      },
+      'rs_lyrik': {
+        brand: 'RockShox', name: 'RockShox Lyrik (DebonAir+)', maxPsi: 163, ebikeSupport: true, ebikeAddPsi: 10,
+        travels: [140, 150, 160], spacers: { 140: [1, 5], 150: [1, 5], 160: [0, 4] }, dampers: ['charger3_rc2', 'charger_rc', 'rush_rc'],
+        psiByTravel: {
+          140: [62, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120],
+          150: [52, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110],
+          160: [52, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110]
+        },
+        rebound: { generic: [14,13,12,11,10,9,8,7,6,5,4,3,2] }
+      },
+      'rs_zeb': {
+        brand: 'RockShox', name: 'RockShox ZEB (DebonAir+)', maxPsi: 148, ebikeSupport: true, ebikeAddPsi: 10,
+        travels: [150, 160, 170, 180, 190], spacers: { 150: [2, 5], 160: [1, 5], 170: [1, 4], 180: [0, 4], 190: [0, 3] }, dampers: ['charger3_rc2', 'charger_rc', 'rush_rc'],
+        psiByTravel: {
+          150: [47, 50, 54, 58, 62, 66, 70, 74, 78, 83, 87, 92, 96],
+          160: [47, 50, 54, 58, 62, 66, 70, 74, 78, 83, 87, 92, 96],
+          170: [39, 41, 45, 50, 54, 58, 62, 66, 70, 74, 78, 82, 86],
+          180: [39, 41, 45, 50, 54, 58, 62, 66, 70, 74, 78, 82, 86],
+          190: [31, 33, 37, 42, 46, 50, 54, 58, 62, 66, 70, 74, 78]
+        },
+        rebound: { generic: [14,13,12,11,10,9,8,7,6,5,4,3,2] }
+      },
+      'rs_boxxer': {
+        brand: 'RockShox', name: 'RockShox BoXXer (DH)', maxPsi: 300, ebikeSupport: true, ebikeAddPsi: 10,
+        travels: [180, 190, 200], spacers: { 180: [1, 4], 190: [1, 4], 200: [0, 4] }, dampers: ['charger3_rc2', 'charger_rc'],
+        psiByTravel: {
+          180: [130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250],
+          190: [105, 112, 120, 128, 135, 142, 150, 158, 165, 172, 180, 188, 195],
+          200: [105, 112, 120, 128, 135, 142, 150, 158, 165, 172, 180, 188, 195]
+        },
+        rebound: { generic: [14,13,12,11,10,9,8,7,6,5,4,3,2] }
+      }
+    };
+
+    const DAMPER_LABELS = {
+      grip: 'GRIP (3-Position Lever)',
+      grip_sl: 'GRIP SL (3-Position Lever)',
+      grip_x: 'GRIP X (3-Dial)',
+      grip_x2: 'GRIP X2 (4-Dial)',
+      grip2: 'GRIP2 (4-Dial)',
+      charger3_rc2: 'Charger 3 / 3.1 RC2 (HSC + LSC)',
+      charger_rc: 'Charger RC (Compression + Reb)',
+      rush_rc: 'Rush RC (Compression + Reb)',
+      charger_rd2: 'Charger Race Day 2 (Lockout + Reb)',
+      charger_rl: 'Charger RL (Lockout + Reb)'
+    };
+
+    const DAMPER_SHORT = {
+      grip: 'GRIP', grip_sl: 'GRIP SL', grip_x: 'GRIP X', grip_x2: 'GRIP X2', grip2: 'GRIP2',
+      charger3_rc2: 'Charger 3/3.1 RC2', charger_rc: 'Charger RC', rush_rc: 'Rush RC',
+      charger_rd2: 'Race Day 2', charger_rl: 'Charger RL'
+    };
+
+    const SHOCK_MODELS = {
+      // FOX
+      float_x2: { brand: 'FOX', name: 'FOX FLOAT X2', type: 'air', maxPsi: 300 },
+      float_x: { brand: 'FOX', name: 'FOX FLOAT X', type: 'air', maxPsi: 350 },
+      float_sl: { brand: 'FOX', name: 'FOX FLOAT SL / DPS', type: 'air', maxPsi: 350 },
+      dhx2: { brand: 'FOX', name: 'FOX DHX2 Coil', type: 'coil' },
+      dhx: { brand: 'FOX', name: 'FOX DHX Coil', type: 'coil' },
+      // RockShox
+      rs_sidluxe: { brand: 'RockShox', name: 'RockShox SIDLuxe', type: 'air', maxPsi: 325 },
+      rs_deluxe: { brand: 'RockShox', name: 'RockShox Deluxe', type: 'air', maxPsi: 325 },
+      rs_super_deluxe: { brand: 'RockShox', name: 'RockShox Super Deluxe', type: 'air', maxPsi: 325 },
+      rs_vivid_air: { brand: 'RockShox', name: 'RockShox Vivid Air', type: 'air', maxPsi: 360 },
+      rs_sd_coil: { brand: 'RockShox', name: 'RockShox Super Deluxe / Vivid Coil', type: 'coil' }
+    };
+
+    const FLOAT_X2_TABLE = [
+      { psi: 90,  lsr: 17, hsr: 8, lsc: 17, hsc: 8 },
+      { psi: 100, lsr: 16, hsr: 8, lsc: 17, hsc: 8 },
+      { psi: 110, lsr: 15, hsr: 7, lsc: 16, hsc: 8 },
+      { psi: 120, lsr: 14, hsr: 7, lsc: 16, hsc: 8 },
+      { psi: 130, lsr: 13, hsr: 6, lsc: 15, hsc: 7 },
+      { psi: 140, lsr: 12, hsr: 6, lsc: 15, hsc: 7 },
+      { psi: 150, lsr: 11, hsr: 6, lsc: 14, hsc: 7 },
+      { psi: 160, lsr: 10, hsr: 5, lsc: 14, hsc: 7 },
+      { psi: 170, lsr: 9,  hsr: 5, lsc: 13, hsc: 6 },
+      { psi: 180, lsr: 8,  hsr: 5, lsc: 12, hsc: 6 },
+      { psi: 190, lsr: 8,  hsr: 4, lsc: 11, hsc: 6 },
+      { psi: 200, lsr: 7,  hsr: 4, lsc: 10, hsc: 5 },
+      { psi: 210, lsr: 7,  hsr: 4, lsc: 9,  hsc: 5 },
+      { psi: 220, lsr: 6,  hsr: 3, lsc: 8,  hsc: 5 },
+      { psi: 230, lsr: 5,  hsr: 3, lsc: 7,  hsc: 5 },
+      { psi: 240, lsr: 4,  hsr: 3, lsc: 6,  hsc: 4 },
+      { psi: 250, lsr: 3,  hsr: 3, lsc: 5,  hsc: 4 },
+      { psi: 260, lsr: 3,  hsr: 2, lsc: 3,  hsc: 4 },
+      { psi: 270, lsr: 2,  hsr: 2, lsc: 3,  hsc: 4 },
+      { psi: 280, lsr: 2,  hsr: 2, lsc: 3,  hsc: 3 },
+      { psi: 290, lsr: 2,  hsr: 1, lsc: 2,  hsc: 3 },
+      { psi: 300, lsr: 1,  hsr: 1, lsc: 2,  hsc: 3 }
+    ];
+
+    const DHX2_TABLE = [
+      { rate: 200, lsr: 14, hsr: 8, lsc: 12, hsc: 7 },
+      { rate: 225, lsr: 14, hsr: 8, lsc: 12, hsc: 7 },
+      { rate: 250, lsr: 13, hsr: 7, lsc: 12, hsc: 7 },
+      { rate: 275, lsr: 13, hsr: 7, lsc: 12, hsc: 7 },
+      { rate: 300, lsr: 12, hsr: 7, lsc: 12, hsc: 7 },
+      { rate: 325, lsr: 11, hsr: 6, lsc: 12, hsc: 7 },
+      { rate: 350, lsr: 11, hsr: 6, lsc: 10, hsc: 5 },
+      { rate: 375, lsr: 10, hsr: 5, lsc: 10, hsc: 5 },
+      { rate: 400, lsr: 10, hsr: 5, lsc: 10, hsc: 5 },
+      { rate: 425, lsr: 9,  hsr: 5, lsc: 10, hsc: 5 },
+      { rate: 450, lsr: 8,  hsr: 4, lsc: 10, hsc: 5 },
+      { rate: 475, lsr: 8,  hsr: 4, lsc: 10, hsc: 5 },
+      { rate: 500, lsr: 7,  hsr: 3, lsc: 10, hsc: 5 },
+      { rate: 525, lsr: 6,  hsr: 3, lsc: 8,  hsc: 3 },
+      { rate: 550, lsr: 6,  hsr: 2, lsc: 8,  hsc: 3 },
+      { rate: 575, lsr: 5,  hsr: 2, lsc: 8,  hsc: 3 },
+      { rate: 600, lsr: 4,  hsr: 2, lsc: 8,  hsc: 3 },
+      { rate: 625, lsr: 4,  hsr: 1, lsc: 8,  hsc: 3 },
+      { rate: 650, lsr: 4,  hsr: 1, lsc: 8,  hsc: 3 },
+      { rate: 675, lsr: 3,  hsr: 1, lsc: 8,  hsc: 3 },
+      { rate: 700, lsr: 2,  hsr: 1, lsc: 8,  hsc: 3 },
+      { rate: 725, lsr: 2,  hsr: 0, lsc: 8,  hsc: 3 }
+    ];
+
+    const state = {
+      unit: 'kg',
+      weightKg: 78,
+      ebike: false,
+      feel: 'balanced',
+      forkModel: '38_float',
+      forkDamper: 'grip_x2',
+      forkTravel: 170,
+      shockModel: 'float_x2',
+      shockTier: 'factory',
+      rearTravel: 160,
+      shockStroke: 65,
+      coilOverride: 'auto',
+      tyreWidth: '2.4',
+      tyreCasing: 'trail',
+      tyreSetup: 'tubeless',
+      dialOffsets: {},
+      savedBikes: []
+    };
+
+    const PRESETS = {
+      xc: { forkModel: '32_sc', forkDamper: 'grip_sl', forkTravel: 100, shockModel: 'float_sl', shockTier: 'factory', rearTravel: 100, shockStroke: 38, ebike: false, tyreWidth: '2.2', tyreCasing: 'trail' },
+      trail: { forkModel: '34_float', forkDamper: 'grip_x', forkTravel: 140, shockModel: 'float_x', shockTier: 'factory', rearTravel: 130, shockStroke: 50, ebike: false, tyreWidth: '2.4', tyreCasing: 'trail' },
+      enduro: { forkModel: '38_float', forkDamper: 'grip_x2', forkTravel: 170, shockModel: 'float_x2', shockTier: 'factory', rearTravel: 160, shockStroke: 65, ebike: false, tyreWidth: '2.5', tyreCasing: 'dh' },
+      rs_enduro: { forkModel: 'rs_zeb', forkDamper: 'charger3_rc2', forkTravel: 170, shockModel: 'rs_vivid_air', shockTier: 'factory', rearTravel: 160, shockStroke: 65, ebike: false, tyreWidth: '2.5', tyreCasing: 'dh' },
+      dh: { forkModel: '40_float', forkDamper: 'grip_x2', forkTravel: 203, shockModel: 'dhx2', shockTier: 'factory', rearTravel: 200, shockStroke: 75, ebike: false, tyreWidth: '2.5', tyreCasing: 'dh' }
+    };
+
+    function kgToLbs(kg) { return kg * 2.20462262; }
+    function lbsToKg(lbs) { return lbs / 2.20462262; }
+    function psiToBar(psi) { return (psi * 0.0689476).toFixed(1); }
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+    function interpolateArray(arr, lbs) {
+      const clamped = clamp(lbs, 125, 245);
+      for (let i = 0; i < WEIGHT_MIDPOINTS_LBS.length - 1; i++) {
+        const x0 = WEIGHT_MIDPOINTS_LBS[i];
+        const x1 = WEIGHT_MIDPOINTS_LBS[i + 1];
+        if (clamped >= x0 && clamped <= x1) {
+          const t = (clamped - x0) / (x1 - x0);
+          return Math.round(arr[i] + t * (arr[i + 1] - arr[i]));
+        }
+      }
+      return arr[arr.length - 1];
+    }
+
+    function lookupClosest(table, keyField, val) {
+      let best = table[0];
+      let bestDiff = Math.abs(val - table[0][keyField]);
+      for (const row of table) {
+        const d = Math.abs(val - row[keyField]);
+        if (d < bestDiff) {
+          best = row;
+          bestDiff = d;
+        }
+      }
+      return best;
+    }
+
+    function getFeelModifiers() {
+      if (state.feel === 'plush') return { forkSagPct: 20, shockSagPct: 30, compOffset: -1, rebOffset: 1 };
+      if (state.feel === 'firm') return { forkSagPct: 15, shockSagPct: 25, compOffset: 2, rebOffset: -1 };
+      return { forkSagPct: 17.5, shockSagPct: 28, compOffset: 0, rebOffset: 0 };
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-4');
+      t.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-4');
+        t.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function createDialCard({ id, title, code, hint, value, maxClicks, colorType, isMode = false }) {
+      const offset = state.dialOffsets[id] || 0;
+      const effectiveVal = isMode ? value : clamp(value + offset, 0, maxClicks);
+      const colorHex = colorType === 'comp' ? '#3B82F6' : colorType === 'reb' ? '#EF4444' : '#D4A359';
+      const ringBg = colorType === 'comp' ? 'border-blue-500/30' : colorType === 'reb' ? 'border-red-500/30' : 'border-amber-500/30';
+      const badgeBg = colorType === 'comp' ? 'bg-blue-500/15 text-blue-300' : colorType === 'reb' ? 'bg-red-500/15 text-red-300' : 'bg-amber-500/15 text-amber-300';
+
+      if (isMode) {
+        return `
+          <div class="flex flex-col items-center justify-between rounded-xl border ${ringBg} bg-fox-bg p-3 text-center">
+            <span class="rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${badgeBg}">${code}</span>
+            <div class="my-2.5 flex h-14 w-14 items-center justify-center rounded-full border-2 border-fox-border bg-fox-card shadow-inner">
+              <span class="font-mono text-xs font-bold text-white">${value}</span>
+            </div>
+            <div class="text-xs font-semibold text-white">${title}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${hint}</div>
+          </div>
+        `;
+      }
+
+      const ratio = maxClicks > 0 ? effectiveVal / maxClicks : 0;
+      const angle = -135 + ratio * 270;
+
+      let ticks = '';
+      const tickCount = Math.min(maxClicks, 16);
+      for (let i = 0; i <= tickCount; i++) {
+        const a = (-135 + (i / tickCount) * 270) * (Math.PI / 180);
+        const r1 = 25;
+        const r2 = 29;
+        const x1 = 34 + r1 * Math.sin(a);
+        const y1 = 34 - r1 * Math.cos(a);
+        const x2 = 34 + r2 * Math.sin(a);
+        const y2 = 34 - r2 * Math.cos(a);
+        const active = (i / tickCount) <= ratio + 0.01;
+        ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${active ? colorHex : '#334155'}" stroke-width="1.8" stroke-linecap="round" />`;
+      }
+
+      const offsetText = offset !== 0 ? `<span class="ml-1 text-[10px] text-fox-kashima">(${offset > 0 ? '+' + offset : offset})</span>` : '';
+
+      return `
+        <div class="flex flex-col items-center justify-between rounded-xl border ${ringBg} bg-fox-bg p-3 text-center">
+          <div class="flex w-full items-center justify-between gap-1">
+            <span class="rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${badgeBg}">${code}</span>
+            <span class="text-[10px] text-slate-500">/${maxClicks}</span>
+          </div>
+
+          <div class="relative my-1.5 h-[68px] w-[68px]">
+            <svg viewBox="0 0 68 68" class="h-full w-full">
+              ${ticks}
+              <circle cx="34" cy="34" r="19" fill="#181D27" stroke="#2D3748" stroke-width="1.5" />
+              <g class="dial-needle" style="transform: rotate(${angle}deg); transform-origin: 34px 34px;">
+                <line x1="34" y1="34" x2="34" y2="17" stroke="${colorHex}" stroke-width="3" stroke-linecap="round" />
+                <circle cx="34" cy="34" r="3.5" fill="${colorHex}" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="font-mono text-base font-extrabold text-white tabular-nums">
+            ${effectiveVal} <span class="text-[11px] font-normal text-slate-400">clicks out</span>${offsetText}
+          </div>
+          <div class="text-xs font-semibold text-slate-200 mt-0.5">${title}</div>
+          <div class="text-[10px] text-slate-400 mb-2">${hint}</div>
+
+          <div class="flex w-full items-center justify-center gap-1.5 no-print">
+            <button type="button" data-dial="${id}" data-delta="-1" class="dial-adj h-6 w-8 rounded border border-fox-border bg-fox-surface text-xs font-bold text-slate-300 hover:border-slate-500 hover:text-white transition">−</button>
+            <button type="button" data-dial="${id}" data-delta="1" class="dial-adj h-6 w-8 rounded border border-fox-border bg-fox-surface text-xs font-bold text-slate-300 hover:border-slate-500 hover:text-white transition">+</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function populateForkDropdowns() {
+      const modelSel = document.getElementById('forkModel');
+      if (modelSel.options.length === 0) {
+        const grpFox = document.createElement('optgroup');
+        grpFox.label = 'FOX Racing Shox';
+        const grpRs = document.createElement('optgroup');
+        grpRs.label = 'RockShox';
+        for (const [k, v] of Object.entries(FORK_MODELS)) {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = v.name;
+          (v.brand === 'RockShox' ? grpRs : grpFox).appendChild(opt);
+        }
+        modelSel.appendChild(grpFox);
+        modelSel.appendChild(grpRs);
+      }
+      modelSel.value = state.forkModel;
+
+      const fork = FORK_MODELS[state.forkModel];
+      const damperSel = document.getElementById('forkDamper');
+      damperSel.innerHTML = '';
+      fork.dampers.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = DAMPER_LABELS[d];
+        damperSel.appendChild(opt);
+      });
+      if (!fork.dampers.includes(state.forkDamper)) state.forkDamper = fork.dampers[0];
+      damperSel.value = state.forkDamper;
+
+      const travelSel = document.getElementById('forkTravel');
+      travelSel.innerHTML = '';
+      fork.travels.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = `${t} mm`;
+        travelSel.appendChild(opt);
+      });
+      if (!fork.travels.includes(Number(state.forkTravel))) state.forkTravel = fork.travels[fork.travels.length - 1];
+      travelSel.value = state.forkTravel;
+
+      const ebikeToggle = document.getElementById('ebikeToggle');
+      ebikeToggle.checked = state.ebike;
+      ebikeToggle.disabled = !fork.ebikeSupport;
+      ebikeToggle.parentElement.classList.toggle('opacity-45', !fork.ebikeSupport);
+    }
+
+    function populateShockDropdowns() {
+      const shockSel = document.getElementById('shockModel');
+      if (shockSel.options.length === 0) {
+        const grpFox = document.createElement('optgroup');
+        grpFox.label = 'FOX Racing Shox';
+        const grpRs = document.createElement('optgroup');
+        grpRs.label = 'RockShox';
+        for (const [k, v] of Object.entries(SHOCK_MODELS)) {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = v.name;
+          (v.brand === 'RockShox' ? grpRs : grpFox).appendChild(opt);
+        }
+        shockSel.appendChild(grpFox);
+        shockSel.appendChild(grpRs);
+      }
+      shockSel.value = state.shockModel;
+      document.getElementById('shockTier').value = state.shockTier;
+      document.getElementById('rearTravel').value = state.rearTravel;
+      document.getElementById('shockStroke').value = state.shockStroke;
+
+      const coilWrap = document.getElementById('coilOverrideWrap');
+      const isCoil = SHOCK_MODELS[state.shockModel].type === 'coil';
+      coilWrap.classList.toggle('hidden', !isCoil);
+
+      const coilSel = document.getElementById('coilOverride');
+      if (coilSel.options.length === 0) {
+        const autoOpt = document.createElement('option');
+        autoOpt.value = 'auto';
+        autoOpt.textContent = 'Auto-calculate from weight & travel';
+        coilSel.appendChild(autoOpt);
+        for (let r = 200; r <= 725; r += 25) {
+          const opt = document.createElement('option');
+          opt.value = r;
+          opt.textContent = `${r} lbs/in`;
+          coilSel.appendChild(opt);
+        }
+      }
+      coilSel.value = state.coilOverride;
+    }
+
+    function calculateCoilSpringRate(lbs, rearTravelMm, shockStrokeMm, sagPct, isEbike) {
+      const totalWeight = lbs + (isEbike ? 12 : 0);
+      const ratio = rearTravelMm / shockStrokeMm;
+      const rearBias = rearTravelMm >= 180 ? 0.66 : 0.60;
+      const wheelTravelIn = rearTravelMm / 25.4;
+      const sagIn = wheelTravelIn * (sagPct / 100);
+      const wheelRate = (totalWeight * rearBias) / sagIn;
+      const rawSpringRate = wheelRate * ratio * ratio;
+      const rounded = Math.round(rawSpringRate / 25) * 25;
+      return clamp(rounded, 200, 725);
+    }
+
+    function syncWeightControls(skipInputWrite = false) {
+      const lbs = kgToLbs(state.weightKg);
+      const slider = document.getElementById('weightSlider');
+      const input = document.getElementById('weightInput');
+
+      if (state.unit === 'kg') {
+        slider.min = 54; slider.max = 113; slider.value = clamp(Math.round(state.weightKg), 54, 113);
+        if (!skipInputWrite) input.value = Math.round(state.weightKg);
+        document.getElementById('sliderMin').textContent = '54 kg';
+        document.getElementById('sliderMax').textContent = '113 kg';
+        document.getElementById('weightUnitLabel').textContent = 'kg';
+        document.getElementById('weightAlt').textContent = `${Math.round(lbs)} lbs`;
+      } else {
+        slider.min = 120; slider.max = 250; slider.value = clamp(Math.round(lbs), 120, 250);
+        if (!skipInputWrite) input.value = Math.round(lbs);
+        document.getElementById('sliderMin').textContent = '120 lbs';
+        document.getElementById('sliderMax').textContent = '250 lbs';
+        document.getElementById('weightUnitLabel').textContent = 'lbs';
+        document.getElementById('weightAlt').textContent = `${Math.round(state.weightKg)} kg`;
+      }
+    }
+
+    function render(options = {}) {
+      syncWeightControls(Boolean(options.skipInputWrite));
+
+      const lbs = kgToLbs(state.weightKg);
+      const feel = getFeelModifiers();
+
+      document.getElementById('unitKg').className = `rounded-md px-2.5 py-1 text-xs font-semibold transition ${state.unit === 'kg' ? 'bg-fox-orange text-white' : 'text-slate-400 hover:text-white'}`;
+      document.getElementById('unitLbs').className = `rounded-md px-2.5 py-1 text-xs font-semibold transition ${state.unit === 'lbs' ? 'bg-fox-orange text-white' : 'text-slate-400 hover:text-white'}`;
+
+      document.querySelectorAll('.feel-btn').forEach(btn => {
+        const active = btn.dataset.feel === state.feel;
+        btn.className = `feel-btn rounded-lg py-2 text-xs font-semibold transition ${active ? 'bg-fox-orange text-white shadow' : 'text-slate-400 hover:text-white'}`;
+      });
+
+      // --- FORK ---
+      const fork = FORK_MODELS[state.forkModel];
+      const forkTravel = Number(state.forkTravel);
+      const isRSFork = fork.brand === 'RockShox';
+      const useEbikeChart = state.ebike && fork.ebikeSupport && fork.psiEbike;
+
+      let psiArray = fork.psiByTravel ? (fork.psiByTravel[forkTravel] || Object.values(fork.psiByTravel)[0]) : (useEbikeChart ? fork.psiEbike : fork.psi);
+      let forkPsi = interpolateArray(psiArray, lbs);
+      if (isRSFork && state.ebike && fork.ebikeAddPsi) forkPsi += fork.ebikeAddPsi;
+      if (state.feel === 'plush') forkPsi = Math.max(30, forkPsi - 3);
+      if (state.feel === 'firm') forkPsi = Math.min(fork.maxPsi, forkPsi + 3);
+      forkPsi = Math.min(forkPsi, fork.maxPsi);
+
+      const forkSagMin = isRSFork ? 20 : 15;
+      const forkSagMax = isRSFork ? 30 : 20;
+      const forkTargetPct = isRSFork ? (state.feel === 'plush' ? 28 : state.feel === 'firm' ? 20 : 25) : feel.forkSagPct;
+      const forkSag15 = Math.round(forkTravel * (forkSagMin / 100));
+      const forkSag20 = Math.round(forkTravel * (forkSagMax / 100));
+      const forkTargetSag = Math.round(forkTravel * (forkTargetPct / 100));
+
+      const spacerMap = (useEbikeChart && fork.spacersEbike) ? fork.spacersEbike : fork.spacers;
+      const [stockSpacers, maxSpacers] = spacerMap[forkTravel] || [0, 5];
+
+      document.getElementById('forkBrandDot').className = `h-2.5 w-2.5 rounded-full ${isRSFork ? 'bg-red-500' : 'bg-fox-orange'}`;
+      document.getElementById('forkMaxPsiBadge').textContent = `Max ${fork.maxPsi} PSI`;
+      document.getElementById('forkTitle').textContent = `${fork.name}${state.ebike && fork.ebikeSupport ? ' (E-Bike)' : ''} — ${DAMPER_SHORT[state.forkDamper]}`;
+      document.getElementById('forkSubtitle').textContent = `${forkTravel} mm travel`;
+      document.getElementById('forkSpacerPill').textContent = `${isRSFork ? 'Tokens' : 'Spacers'}: ${stockSpacers} stock / ${maxSpacers} max`;
+      document.getElementById('forkPsi').textContent = forkPsi;
+      document.getElementById('forkPsi').className = `font-mono text-3xl font-extrabold tabular-nums ${isRSFork ? 'text-red-400' : 'text-fox-orange'}`;
+      document.getElementById('forkBar').textContent = `${psiToBar(forkPsi)} bar`;
+      document.getElementById('forkSagPct').textContent = `${forkTargetPct}%`;
+      document.getElementById('forkSagMm').textContent = forkTargetSag;
+      document.getElementById('forkSagRange').textContent = `${forkSag15}–${forkSag20} mm`;
+      document.getElementById('forkSagBar').style.width = `${forkTargetPct}%`;
+
+      const forkDials = [];
+      if (!isRSFork) {
+        if (state.forkDamper === 'grip') {
+          const reb = clamp(interpolateArray(fork.rebound.grip, lbs) + feel.rebOffset, 0, 22);
+          forkDials.push({ id: 'fork_reb', code: 'Rebound', title: 'Return Speed', hint: 'Red dial (underneath)', value: reb, maxClicks: state.forkModel === '32_tc' ? 24 : 15, colorType: 'reb' });
+          if (state.forkModel === '40_float') {
+            forkDials.push({ id: 'fork_lsc', code: 'LSC', title: 'Bump Support', hint: 'Blue dial (top)', value: clamp(4 - feel.compOffset, 0, 12), maxClicks: 12, colorType: 'comp' });
+          } else {
+            forkDials.push({ id: 'fork_mode', code: '3-Pos', title: 'Climb Lever', hint: 'Blue lever (top)', value: state.feel === 'firm' ? 'Medium' : 'Open', isMode: true, colorType: 'comp' });
+          }
+        } else if (state.forkDamper === 'grip_sl') {
+          const rebArr = fork.rebound.grip_sl || fork.rebound.grip;
+          forkDials.push({ id: 'fork_reb', code: 'Rebound', title: 'Return Speed', hint: 'Red dial (underneath)', value: clamp(interpolateArray(rebArr, lbs) + feel.rebOffset, 0, 18), maxClicks: 18, colorType: 'reb' });
+          forkDials.push({ id: 'fork_mode', code: '3-Pos', title: 'Climb Lever', hint: 'Open / Med / Firm', value: state.feel === 'firm' ? 'Medium' : 'Open', isMode: true, colorType: 'comp' });
+        } else if (state.forkDamper === 'grip_x') {
+          const rebArr = fork.rebound.grip_x || fork.rebound.grip;
+          forkDials.push({ id: 'fork_lsc', code: 'LSC', title: 'Small Bump / Dive', hint: 'Blue inner dial (top)', value: clamp(10 - feel.compOffset, 0, 16), maxClicks: 16, colorType: 'comp' });
+          forkDials.push({ id: 'fork_hsc', code: 'HSC', title: 'Big Hit Support', hint: 'Blue outer dial (top)', value: clamp(10 - feel.compOffset, 0, 16), maxClicks: 16, colorType: 'comp' });
+          forkDials.push({ id: 'fork_reb', code: 'Rebound', title: 'Return Speed', hint: 'Red dial (underneath)', value: clamp(interpolateArray(rebArr, lbs) + feel.rebOffset, 0, 18), maxClicks: 18, colorType: 'reb' });
+        } else {
+          forkDials.push({ id: 'fork_lsc', code: 'LSC', title: 'Small Bump / Dive', hint: 'Blue inner dial (top)', value: clamp(10 - feel.compOffset, 0, 16), maxClicks: 16, colorType: 'comp' });
+          forkDials.push({ id: 'fork_hsc', code: 'HSC', title: 'Big Hit Support', hint: 'Blue outer dial (top)', value: clamp(5 - Math.round(feel.compOffset / 2), 0, 8), maxClicks: 8, colorType: 'comp' });
+          forkDials.push({ id: 'fork_lsr', code: 'LSR', title: 'Traction Return', hint: 'Red inner (underneath)', value: clamp(interpolateArray(fork.rebound.lsr, lbs) + feel.rebOffset, 0, 16), maxClicks: 16, colorType: 'reb' });
+          forkDials.push({ id: 'fork_hsr', code: 'HSR', title: 'Big Hit Return', hint: 'Red outer (underneath)', value: clamp(interpolateArray(fork.rebound.hsr, lbs) + feel.rebOffset, 0, 12), maxClicks: 12, colorType: 'reb' });
+        }
+        document.getElementById('forkNotes').innerHTML = `<strong>Quick Tip:</strong> Set sag with all top dials <strong>OPEN</strong>. If you bottom out too easily at ${forkSag15}–${forkSag20} mm sag, add 1 volume spacer (max ${maxSpacers}).`;
+      } else {
+        // RockShox dampers
+        const rsReb = clamp(interpolateArray(fork.rebound.generic, lbs) + feel.rebOffset, 1, 18);
+        if (state.forkDamper === 'charger3_rc2') {
+          forkDials.push({ id: 'fork_lsc', code: 'LSC', title: 'Small Bump / Dive', hint: 'Small top dial (15 clicks)', value: clamp(7 - feel.compOffset, 0, 15), maxClicks: 15, colorType: 'comp' });
+          forkDials.push({ id: 'fork_hsc', code: 'HSC', title: 'Big Hit Support', hint: 'Large top dial (5 clicks)', value: clamp(2 - Math.round(feel.compOffset / 2), 0, 5), maxClicks: 5, colorType: 'comp' });
+          forkDials.push({ id: 'fork_reb', code: 'Rebound', title: 'Return Speed', hint: 'Red dial (underneath)', value: rsReb, maxClicks: 18, colorType: 'reb' });
+        } else if (state.forkDamper === 'charger_rc' || state.forkDamper === 'rush_rc') {
+          forkDials.push({ id: 'fork_lsc', code: 'Comp', title: 'Compression', hint: 'Top dial (0 = Open)', value: clamp(0 + Math.max(0, feel.compOffset), 0, 12), maxClicks: 12, colorType: 'comp' });
+          forkDials.push({ id: 'fork_reb', code: 'Rebound', title: 'Return Speed', hint: 'Red dial (underneath)', value: rsReb, maxClicks: 18, colorType: 'reb' });
+        } else {
+          forkDials.push({ id: 'fork_mode', code: 'Lever', title: 'Lockout Mode', hint: 'Top lever', value: state.feel === 'firm' ? 'Pedal' : 'Open', isMode: true, colorType: 'comp' });
+          forkDials.push({ id: 'fork_reb', code: 'Rebound', title: 'Return Speed', hint: 'Red dial (underneath)', value: rsReb, maxClicks: 18, colorType: 'reb' });
+        }
+        document.getElementById('forkNotes').innerHTML = `<strong>RockShox Tip:</strong> Pump to 50% pressure, cycle 5 times to equalize DebonAir+, then pump to ${forkPsi} PSI. Rebound is counted out from closed (turtle).`;
+      }
+
+      document.getElementById('forkDials').innerHTML = forkDials.map(createDialCard).join('');
+
+      // --- SHOCK ---
+      const shock = SHOCK_MODELS[state.shockModel];
+      const isRSShock = shock.brand === 'RockShox';
+      const rearTravel = clamp(Number(state.rearTravel) || 160, 90, 220);
+      const shockStroke = Number(state.shockStroke) || 65;
+
+      document.getElementById('shockBrandDot').className = `h-2.5 w-2.5 rounded-full ${isRSShock ? 'bg-red-500' : 'bg-fox-kashima'}`;
+      document.getElementById('leverageBadge').textContent = `${rearTravel}mm / ${shockStroke}mm`;
+      document.getElementById('shockTitle').textContent = `${shock.name} — ${state.shockTier === 'factory' ? (isRSShock ? 'Ultimate' : 'Factory') : (isRSShock ? 'Select+' : 'Perf. Elite')}`;
+      document.getElementById('shockSubtitle').textContent = `${rearTravel} mm rear travel · ${shockStroke} mm stroke`;
+
+      const sag25 = Math.round(shockStroke * 0.25);
+      const sag30 = Math.round(shockStroke * 0.30);
+      const shockSagTargetPct = (state.shockModel === 'float_x2' || state.shockModel === 'rs_vivid_air' || shock.type === 'coil') ? (state.feel === 'firm' ? 27 : 30) : feel.shockSagPct;
+      const shockSagMm = Math.round(shockStroke * (shockSagTargetPct / 100));
+
+      document.getElementById('shockSagPct').textContent = `${shockSagTargetPct}%`;
+      document.getElementById('shockSagMm').textContent = shockSagMm;
+      document.getElementById('shockSagRange').textContent = `${sag25}–${sag30} mm`;
+      document.getElementById('shockSagBar').style.width = `${shockSagTargetPct}%`;
+
+      const shockDials = [];
+
+      if (shock.type === 'air') {
+        let shockPsi = Math.round(lbs);
+        if (state.feel === 'plush') shockPsi = Math.max(50, shockPsi - 5);
+        if (state.feel === 'firm') shockPsi = Math.min(shock.maxPsi, shockPsi + 8);
+        shockPsi = clamp(shockPsi, 50, shock.maxPsi);
+
+        document.getElementById('shockMaxPill').textContent = `Max ${shock.maxPsi} PSI`;
+        document.getElementById('shockSpringLabel').textContent = 'Pump Shock To';
+        document.getElementById('shockSpringVal').textContent = shockPsi;
+        document.getElementById('shockSpringUnit').textContent = 'PSI';
+        document.getElementById('shockSpringSub').textContent = `${psiToBar(shockPsi)} bar`;
+        document.getElementById('shockSpringHint').textContent = 'Rule of thumb: ~1 PSI per 1 lb rider weight';
+
+        if (!isRSShock) {
+          if (state.shockModel === 'float_x2') {
+            const row = lookupClosest(FLOAT_X2_TABLE, 'psi', shockPsi);
+            shockDials.push({ id: 'shock_lsc', code: 'LSC', title: 'Pedal / Support', hint: '3mm Hex', value: clamp(row.lsc - feel.compOffset, 0, 18), maxClicks: 18, colorType: 'comp' });
+            if (state.shockTier === 'factory') shockDials.push({ id: 'shock_hsc', code: 'HSC', title: 'Big Hit Support', hint: '6mm Hex', value: clamp(row.hsc - Math.round(feel.compOffset / 2), 0, 8), maxClicks: 8, colorType: 'comp' });
+            shockDials.push({ id: 'shock_lsr', code: 'LSR', title: 'Traction Return', hint: '3mm Hex', value: clamp(row.lsr + feel.rebOffset, 0, 18), maxClicks: 18, colorType: 'reb' });
+            if (state.shockTier === 'factory') shockDials.push({ id: 'shock_hsr', code: 'HSR', title: 'Big Hit Return', hint: '6mm Hex', value: clamp(row.hsr + feel.rebOffset, 0, 8), maxClicks: 8, colorType: 'reb' });
+            shockDials.push({ id: 'shock_lever', code: '2-Pos', title: 'Climb Lever', hint: 'Open to descend', value: 'Open', isMode: true, colorType: 'comp' });
+          } else if (state.shockModel === 'float_x') {
+            const baseReb = clamp(Math.round(16 - shockPsi / 20), 1, 11);
+            shockDials.push({ id: 'shock_lsc', code: 'LSC', title: 'Pedal / Support', hint: 'Blue dial', value: clamp(6 - feel.compOffset, 0, 12), maxClicks: 12, colorType: 'comp' });
+            shockDials.push({ id: 'shock_reb', code: 'Rebound', title: 'Return Speed', hint: 'Red dial', value: clamp(baseReb + feel.rebOffset, 1, 12), maxClicks: 12, colorType: 'reb' });
+            shockDials.push({ id: 'shock_lever', code: '2-Pos', title: 'Climb Lever', hint: 'Open / Firm', value: 'Open', isMode: true, colorType: 'comp' });
+          } else {
+            const baseReb = clamp(Math.round(17 - shockPsi / 20), 1, 12);
+            shockDials.push({ id: 'shock_reb', code: 'Rebound', title: 'Return Speed', hint: 'Red dial', value: clamp(baseReb + feel.rebOffset, 1, 12), maxClicks: 12, colorType: 'reb' });
+            shockDials.push({ id: 'shock_lever', code: '3-Pos', title: 'Climb Lever', hint: 'Open / Med / Firm', value: 'Open', isMode: true, colorType: 'comp' });
+            shockDials.push({ id: 'shock_openadj', code: 'Open Mode', title: 'Fine Tune', hint: '1=Plush, 3=Firm', value: state.feel === 'firm' ? '3' : '1', isMode: true, colorType: 'comp' });
+          }
+          document.getElementById('shockNotes').innerHTML = `<strong>Quick Tip:</strong> Bounce the rear 10–20 times every 50 PSI while pumping so the air chambers equalize before checking ${sag25}–${sag30} mm sag.`;
+        } else {
+          // RockShox Air Shocks
+          const rsShockReb = clamp(Math.round(15 - shockPsi / 25) + feel.rebOffset, 1, 15);
+          if (state.shockModel === 'rs_vivid_air') {
+            shockDials.push({ id: 'shock_lsc', code: 'LSC', title: 'Pedal / Support', hint: '5-click dial', value: clamp(2 - Math.round(feel.compOffset / 2), 0, 5), maxClicks: 5, colorType: 'comp' });
+            if (state.shockTier === 'factory') shockDials.push({ id: 'shock_hsc', code: 'HSC', title: 'Big Hit Support', hint: '5-click dial', value: clamp(2 - Math.round(feel.compOffset / 2), 0, 5), maxClicks: 5, colorType: 'comp' });
+            shockDials.push({ id: 'shock_reb', code: 'Rebound', title: 'Return Speed', hint: 'Red dial (20 clicks)', value: rsShockReb, maxClicks: 20, colorType: 'reb' });
+            if (state.shockTier === 'factory') shockDials.push({ id: 'shock_hbo', code: 'HBO', title: 'Bottom-Out', hint: '5-click dial', value: state.feel === 'firm' ? 3 : 2, maxClicks: 5, colorType: 'comp' });
+          } else if (state.shockModel === 'rs_super_deluxe') {
+            shockDials.push({ id: 'shock_lsc', code: 'LSC', title: 'Pedal / Support', hint: '5-click dial', value: clamp(2 - Math.round(feel.compOffset / 2), 0, 5), maxClicks: 5, colorType: 'comp' });
+            if (state.shockTier === 'factory') shockDials.push({ id: 'shock_hsc', code: 'HSC', title: 'Big Hit Support', hint: '5-click dial', value: clamp(2 - Math.round(feel.compOffset / 2), 0, 5), maxClicks: 5, colorType: 'comp' });
+            shockDials.push({ id: 'shock_reb', code: 'Rebound', title: 'Return Speed', hint: 'Red dial (15 clicks)', value: rsShockReb, maxClicks: 15, colorType: 'reb' });
+            shockDials.push({ id: 'shock_lever', code: 'Lever', title: 'Threshold', hint: 'Open / Pedal', value: 'Open', isMode: true, colorType: 'comp' });
+          } else {
+            shockDials.push({ id: 'shock_reb', code: 'Rebound', title: 'Return Speed', hint: 'Red dial', value: rsShockReb, maxClicks: 12, colorType: 'reb' });
+            shockDials.push({ id: 'shock_lever', code: 'Lever', title: 'Lockout', hint: 'Open / Pedal / Lock', value: 'Open', isMode: true, colorType: 'comp' });
+          }
+          document.getElementById('shockNotes').innerHTML = `<strong>RockShox Tip:</strong> Cycle shock 5–8 times (~15% travel, or ~35% on Vivid Air) after adding air to equalize chambers, then verify ${sag25}–${sag30} mm sag.`;
+        }
+      } else {
+        const calcRate = calculateCoilSpringRate(lbs, rearTravel, shockStroke, shockSagTargetPct, state.ebike);
+        const springRate = state.coilOverride === 'auto' ? calcRate : Number(state.coilOverride);
+
+        document.getElementById('shockMaxPill').textContent = `Preload: 1–2 turns max`;
+        document.getElementById('shockSpringLabel').textContent = state.coilOverride === 'auto' ? 'Recommended Spring' : 'Selected Spring';
+        document.getElementById('shockSpringVal').textContent = springRate;
+        document.getElementById('shockSpringUnit').textContent = 'lbs/in';
+        document.getElementById('shockSpringSub').textContent = state.coilOverride === 'auto' ? `~${Math.round(springRate * 0.1751)} N/mm` : `Calc: ${calcRate}`;
+        document.getElementById('shockSpringHint').textContent = 'Add 1–1.5 turns preload after collar touches spring (max 2 turns)';
+
+        const row = lookupClosest(DHX2_TABLE, 'rate', springRate);
+        if (!isRSShock) {
+          const lsc = clamp(row.lsc - feel.compOffset, 0, 16);
+          const hsc = clamp(row.hsc - Math.round(feel.compOffset / 2), 0, 8);
+          const lsr = clamp(row.lsr + feel.rebOffset, 0, 16);
+          const hsr = clamp(row.hsr + feel.rebOffset, 0, 8);
+
+          if (state.shockModel === 'dhx2') {
+            shockDials.push({ id: 'shock_lsc', code: 'LSC', title: 'Pedal / Support', hint: '3mm Hex', value: lsc, maxClicks: 16, colorType: 'comp' });
+            if (state.shockTier === 'factory') shockDials.push({ id: 'shock_hsc', code: 'HSC', title: 'Big Hit Support', hint: '6mm Hex', value: hsc, maxClicks: 8, colorType: 'comp' });
+            shockDials.push({ id: 'shock_lsr', code: 'LSR', title: 'Traction Return', hint: '3mm Hex', value: lsr, maxClicks: 16, colorType: 'reb' });
+            if (state.shockTier === 'factory') shockDials.push({ id: 'shock_hsr', code: 'HSR', title: 'Big Hit Return', hint: '2mm Hex', value: hsr, maxClicks: 8, colorType: 'reb' });
+            shockDials.push({ id: 'shock_lever', code: '2-Pos', title: 'Climb Lever', hint: 'Open / Firm', value: 'Open', isMode: true, colorType: 'comp' });
+          } else {
+            shockDials.push({ id: 'shock_lsc', code: 'LSC', title: 'Pedal / Support', hint: 'Blue dial', value: lsc, maxClicks: 16, colorType: 'comp' });
+            shockDials.push({ id: 'shock_reb', code: 'Rebound', title: 'Return Speed', hint: 'Red dial', value: lsr, maxClicks: 16, colorType: 'reb' });
+            shockDials.push({ id: 'shock_lever', code: '2-Pos', title: 'Climb Lever', hint: 'Open / Firm', value: 'Open', isMode: true, colorType: 'comp' });
+          }
+        } else {
+          // RockShox Super Deluxe / Vivid Coil
+          shockDials.push({ id: 'shock_lsc', code: 'LSC', title: 'Pedal / Support', hint: '5-click dial', value: clamp(2 - Math.round(feel.compOffset / 2), 0, 5), maxClicks: 5, colorType: 'comp' });
+          if (state.shockTier === 'factory') shockDials.push({ id: 'shock_hsc', code: 'HSC', title: 'Big Hit Support', hint: '5-click dial', value: clamp(2 - Math.round(feel.compOffset / 2), 0, 5), maxClicks: 5, colorType: 'comp' });
+          shockDials.push({ id: 'shock_reb', code: 'Rebound', title: 'Return Speed', hint: 'Red dial (15 clicks)', value: clamp(row.lsr + feel.rebOffset, 1, 15), maxClicks: 15, colorType: 'reb' });
+          if (state.shockTier === 'factory') shockDials.push({ id: 'shock_hbo', code: 'HBO', title: 'Bottom-Out', hint: '5-click dial', value: state.feel === 'firm' ? 3 : 2, maxClicks: 5, colorType: 'comp' });
+        }
+
+        document.getElementById('shockNotes').innerHTML = `<strong>Quick Tip:</strong> If you can't hit ~30% sag (${sag30} mm) within 2 full turns of preload, swap to the next spring rate up or down.`;
+      }
+
+      document.getElementById('shockDials').innerHTML = shockDials.map(createDialCard).join('');
+
+      // --- TYRE PRESSURE ---
+      document.getElementById('tyreWidth').value = state.tyreWidth;
+      document.getElementById('tyreCasing').value = state.tyreCasing;
+      document.getElementById('tyreSetup').value = state.tyreSetup;
+      let frontTyrePsi, rearTyrePsi;
+      if (state.tyreWidth === '45mm') {
+        const baseGravel = 30 + (state.weightKg - 75) * 0.25;
+        const setupOff = state.tyreSetup === 'tubes' ? 4 : state.tyreSetup === 'insert' ? -2 : 0;
+        const feelOff = state.feel === 'plush' ? -2 : state.feel === 'firm' ? 3 : 0;
+        frontTyrePsi = clamp(Math.round(baseGravel + setupOff + feelOff), 24, 52);
+        rearTyrePsi = clamp(frontTyrePsi + 2, 26, 54);
+      } else {
+        const baseFront = 20 + (state.weightKg - 75) * 0.20;
+        const widthOff = { '2.2': 2, '2.3': 1, '2.4': 0, '2.5': -1, '2.6': -2 }[state.tyreWidth] || 0;
+        const casingOff = state.tyreCasing === 'dh' ? -3 : 0;
+        const setupOff = state.tyreSetup === 'tubes' ? 4 : state.tyreSetup === 'insert' ? -2 : 0;
+        const feelOff = state.feel === 'plush' ? -1 : state.feel === 'firm' ? 2 : 0;
+        const ebikeOff = state.ebike ? 2 : 0;
+        frontTyrePsi = clamp(Math.round(baseFront + widthOff + casingOff + setupOff + feelOff + ebikeOff), 14, 36);
+        rearTyrePsi = clamp(frontTyrePsi + 3, 17, 39);
+      }
+      document.getElementById('tyreFrontPsi').textContent = frontTyrePsi;
+      document.getElementById('tyreFrontBar').textContent = `${psiToBar(frontTyrePsi)} bar`;
+      document.getElementById('tyreRearPsi').textContent = rearTyrePsi;
+      document.getElementById('tyreRearBar').textContent = `${psiToBar(rearTyrePsi)} bar`;
+
+      persistCurrentState();
+      renderSaved();
+    }
+
+    function persistCurrentState() {
+      const toSave = {
+        unit: state.unit, weightKg: state.weightKg, ebike: state.ebike, feel: state.feel,
+        forkModel: state.forkModel, forkDamper: state.forkDamper, forkTravel: state.forkTravel,
+        shockModel: state.shockModel, shockTier: state.shockTier, rearTravel: state.rearTravel,
+        shockStroke: state.shockStroke, coilOverride: state.coilOverride,
+        tyreWidth: state.tyreWidth, tyreCasing: state.tyreCasing, tyreSetup: state.tyreSetup,
+        dialOffsets: state.dialOffsets
+      };
+      const json = JSON.stringify(toSave);
+      try { localStorage.setItem('fox_setup_current_v1', json); } catch (_) {}
+      try { sessionStorage.setItem('fox_setup_current_v1', json); } catch (_) {}
+    }
+
+    function restoreCurrentState() {
+      let raw = null;
+      try { raw = localStorage.getItem('fox_setup_current_v1'); } catch (_) {}
+      if (!raw) { try { raw = sessionStorage.getItem('fox_setup_current_v1'); } catch (_) {} }
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.unit === 'kg' || parsed.unit === 'lbs') state.unit = parsed.unit;
+          if (Number.isFinite(Number(parsed.weightKg))) state.weightKg = clamp(Number(parsed.weightKg), 40, 140);
+          if (typeof parsed.ebike === 'boolean') state.ebike = parsed.ebike;
+          if (['plush', 'balanced', 'firm'].includes(parsed.feel)) state.feel = parsed.feel;
+          if (parsed.forkModel && FORK_MODELS[parsed.forkModel]) state.forkModel = parsed.forkModel;
+          if (parsed.forkDamper && DAMPER_LABELS[parsed.forkDamper]) state.forkDamper = parsed.forkDamper;
+          if (Number.isFinite(Number(parsed.forkTravel))) state.forkTravel = Number(parsed.forkTravel);
+          if (parsed.shockModel && SHOCK_MODELS[parsed.shockModel]) state.shockModel = parsed.shockModel;
+          if (parsed.shockTier === 'factory' || parsed.shockTier === 'perf_elite') state.shockTier = parsed.shockTier;
+          if (Number.isFinite(Number(parsed.rearTravel))) state.rearTravel = Number(parsed.rearTravel);
+          if (Number.isFinite(Number(parsed.shockStroke))) state.shockStroke = Number(parsed.shockStroke);
+          if (parsed.coilOverride !== undefined) state.coilOverride = parsed.coilOverride;
+          if (parsed.tyreWidth) state.tyreWidth = parsed.tyreWidth;
+          if (parsed.tyreCasing) state.tyreCasing = parsed.tyreCasing;
+          if (parsed.tyreSetup) state.tyreSetup = parsed.tyreSetup;
+          if (parsed.dialOffsets && typeof parsed.dialOffsets === 'object') state.dialOffsets = parsed.dialOffsets;
+        }
+      } catch (_) {}
+    }
+
+    function renderSaved() {
+      const sec = document.getElementById('savedSection');
+      const list = document.getElementById('savedList');
+      if (state.savedBikes.length === 0) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      list.innerHTML = state.savedBikes.map((b, idx) => `
+        <button type="button" data-load-idx="${idx}" class="load-saved-btn inline-flex items-center gap-2 rounded-lg border border-fox-border bg-fox-bg px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-fox-orange transition">
+          <span>${b.label}</span>
+          <span class="font-mono text-[11px] text-slate-400">${Math.round(b.weightKg)}kg</span>
+        </button>
+      `).join('');
+    }
+
+    function initEvents() {
+      document.getElementById('unitKg').addEventListener('click', () => { state.unit = 'kg'; render(); });
+      document.getElementById('unitLbs').addEventListener('click', () => { state.unit = 'lbs'; render(); });
+
+      const weightInput = document.getElementById('weightInput');
+      const weightSlider = document.getElementById('weightSlider');
+
+      weightSlider.addEventListener('input', (e) => {
+        const num = Number(e.target.value);
+        if (!Number.isFinite(num)) return;
+        state.weightKg = state.unit === 'kg' ? num : lbsToKg(num);
+        render();
+      });
+
+      weightInput.addEventListener('input', (e) => {
+        const raw = e.target.value.trim();
+        if (raw === '') return;
+        const num = Number(raw);
+        if (!Number.isFinite(num) || num <= 0) return;
+        state.weightKg = clamp(state.unit === 'kg' ? num : lbsToKg(num), 40, 140);
+        render({ skipInputWrite: true });
+      });
+
+      const finalizeWeightInput = () => {
+        const raw = weightInput.value.trim();
+        const num = Number(raw);
+        if (!Number.isFinite(num) || num <= 0) { render(); return; }
+        state.weightKg = clamp(state.unit === 'kg' ? num : lbsToKg(num), 40, 140);
+        render();
+      };
+      weightInput.addEventListener('blur', finalizeWeightInput);
+      weightInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { finalizeWeightInput(); weightInput.blur(); }
+      });
+
+      document.getElementById('btnToggleAdvanced').addEventListener('click', () => {
+        const panel = document.getElementById('advancedPanel');
+        const isHidden = panel.classList.toggle('hidden');
+        document.getElementById('btnToggleAdvanced').textContent = isHidden ? 'Travel & Stroke ▾' : 'Travel & Stroke ▴';
+      });
+
+      document.getElementById('ebikeToggle').addEventListener('change', (e) => { state.ebike = e.target.checked; render(); });
+
+      document.querySelectorAll('.feel-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.feel = btn.dataset.feel; render(); });
+      });
+
+      document.getElementById('forkModel').addEventListener('change', (e) => {
+        state.forkModel = e.target.value; state.dialOffsets = {}; populateForkDropdowns(); render();
+      });
+      document.getElementById('forkDamper').addEventListener('change', (e) => {
+        state.forkDamper = e.target.value; state.dialOffsets = {}; render();
+      });
+      document.getElementById('forkTravel').addEventListener('change', (e) => {
+        state.forkTravel = Number(e.target.value); render();
+      });
+      document.getElementById('shockModel').addEventListener('change', (e) => {
+        state.shockModel = e.target.value; state.dialOffsets = {}; populateShockDropdowns(); render();
+      });
+      document.getElementById('shockTier').addEventListener('change', (e) => {
+        state.shockTier = e.target.value; render();
+      });
+      document.getElementById('rearTravel').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        if (Number.isFinite(v) && v >= 50) { state.rearTravel = v; render(); }
+      });
+      document.getElementById('shockStroke').addEventListener('change', (e) => {
+        state.shockStroke = Number(e.target.value) || 65; render();
+      });
+      document.getElementById('coilOverride').addEventListener('change', (e) => {
+        state.coilOverride = e.target.value; render();
+      });
+      document.getElementById('tyreWidth').addEventListener('change', (e) => {
+        state.tyreWidth = e.target.value; render();
+      });
+      document.getElementById('tyreCasing').addEventListener('change', (e) => {
+        state.tyreCasing = e.target.value; render();
+      });
+      document.getElementById('tyreSetup').addEventListener('change', (e) => {
+        state.tyreSetup = e.target.value; render();
+      });
+
+      document.addEventListener('click', (e) => {
+        const adj = e.target.closest('.dial-adj');
+        if (adj) {
+          const id = adj.dataset.dial;
+          state.dialOffsets[id] = (state.dialOffsets[id] || 0) + Number(adj.dataset.delta);
+          render();
+          return;
+        }
+        const presetBtn = e.target.closest('.preset-btn');
+        if (presetBtn) {
+          const p = PRESETS[presetBtn.dataset.preset];
+          if (p) {
+            Object.assign(state, p, { dialOffsets: {}, coilOverride: 'auto' });
+            populateForkDropdowns();
+            populateShockDropdowns();
+            render();
+            showToast(`Loaded ${presetBtn.textContent} preset`);
+          }
+          return;
+        }
+        const savedBtn = e.target.closest('.load-saved-btn');
+        if (savedBtn) {
+          const item = state.savedBikes[Number(savedBtn.dataset.loadIdx)];
+          if (item) {
+            Object.assign(state, item);
+            populateForkDropdowns();
+            populateShockDropdowns();
+            render();
+            showToast(`Loaded "${item.label}"`);
+          }
+        }
+      });
+
+      document.getElementById('btnResetDials').addEventListener('click', () => {
+        state.dialOffsets = {}; render(); showToast('Dials reset to baseline');
+      });
+
+      document.getElementById('btnSaveBike').addEventListener('click', () => {
+        const label = `${FORK_MODELS[state.forkModel].name.replace('FOX ', '').replace('RockShox ', '')} / ${SHOCK_MODELS[state.shockModel].name.replace('FOX ', '').replace('RockShox ', '')}`;
+        const snapshot = {
+          label, unit: state.unit, weightKg: state.weightKg, ebike: state.ebike, feel: state.feel,
+          forkModel: state.forkModel, forkDamper: state.forkDamper, forkTravel: state.forkTravel,
+          shockModel: state.shockModel, shockTier: state.shockTier, rearTravel: state.rearTravel,
+          shockStroke: state.shockStroke, coilOverride: state.coilOverride,
+          tyreWidth: state.tyreWidth, tyreCasing: state.tyreCasing, tyreSetup: state.tyreSetup,
+          dialOffsets: { ...state.dialOffsets }
+        };
+        state.savedBikes.unshift(snapshot);
+        state.savedBikes = state.savedBikes.slice(0, 6);
+        try { localStorage.setItem('fox_setup_saved', JSON.stringify(state.savedBikes)); } catch (_) {}
+        renderSaved();
+        showToast('Setup saved');
+      });
+
+      document.getElementById('btnClearSaved').addEventListener('click', () => {
+        state.savedBikes = [];
+        try { localStorage.removeItem('fox_setup_saved'); } catch (_) {}
+        renderSaved();
+      });
+
+      document.getElementById('btnDownloadHtml').addEventListener('click', () => {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([html], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Downloaded index.html for GitHub!');
+      });
+
+      document.getElementById('btnCopy').addEventListener('click', () => {
+        const forkText = `${document.getElementById('forkTitle').textContent}\n- Pressure: ${document.getElementById('forkPsi').textContent} PSI (${document.getElementById('forkBar').textContent})\n- Target Sag: ${document.getElementById('forkSagMm').textContent} mm (${document.getElementById('forkSagPct').textContent})`;
+        const shockText = `${document.getElementById('shockTitle').textContent}\n- ${document.getElementById('shockSpringLabel').textContent}: ${document.getElementById('shockSpringVal').textContent} ${document.getElementById('shockSpringUnit').textContent}\n- Target Sag: ${document.getElementById('shockSagMm').textContent} mm (${document.getElementById('shockSagPct').textContent})`;
+        const tyreText = `TYRES (${state.tyreWidth}, ${state.tyreCasing}, ${state.tyreSetup})\n- Front: ${document.getElementById('tyreFrontPsi').textContent} PSI (${document.getElementById('tyreFrontBar').textContent})\n- Rear: ${document.getElementById('tyreRearPsi').textContent} PSI (${document.getElementById('tyreRearBar').textContent})`;
+        const summary = `MTB SUSPENSION SETUP (${Math.round(state.weightKg)} kg / ${Math.round(kgToLbs(state.weightKg))} lbs)\n\n${forkText}\n\n${shockText}\n\n${tyreText}\n\n(Note: Clicks counted out from fully closed)`;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summary).then(() => showToast('Setup copied!')).catch(() => fallbackCopy(summary));
+        } else {
+          fallbackCopy(summary);
+        }
+      });
+
+      const modal = document.getElementById('guideModal');
+      document.getElementById('btnGuide').addEventListener('click', () => { modal.classList.remove('hidden'); modal.classList.add('flex'); });
+      document.getElementById('btnCloseGuide').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
+      modal.addEventListener('click', (e) => { if (e.target === modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } });
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Setup copied!'); } catch (_) { showToast('Copy unavailable'); }
+      document.body.removeChild(ta);
+    }
+
+    restoreCurrentState();
+    try {
+      const saved = JSON.parse(localStorage.getItem('fox_setup_saved') || '[]');
+      if (Array.isArray(saved)) state.savedBikes = saved;
+    } catch (_) {}
+    populateForkDropdowns();
+    populateShockDropdowns();
+    initEvents();
+    render();
+  </script>
+</body>
+</html>
